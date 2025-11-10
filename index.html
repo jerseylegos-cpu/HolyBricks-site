@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HolyBricks — Custom Jewish LEGO Kits</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="brand">HolyBricks</h1>
+      <p class="tag">Custom Jewish LEGO Kits</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <h2>Build tradition. Build together.</h2>
+      <p>Hand-designed LEGO kits celebrating Jewish heritage — perfect for family builds, school projects, and collectors.</p>
+    </section>
+
+    <section id="shop">
+      <h3>Shop Kits</h3>
+      <div class="products-grid">
+
+        <!-- Product Card: Beit Hamikdash -->
+        <div class="product-card">
+          <img src="/images/beit-hamikdash.jpg" alt="Beit Hamikdash kit" class="product-img" />
+          <h4>Mini Beit Hamikdash Kit</h4>
+          <p class="price">$129.00</p>
+          <p class="desc">A detailed collectible build that teaches the history and structure of the Beit Hamikdash. ~220 pieces.</p>
+          <button class="buy-btn" data-product-id="beit" data-price="12900">Buy Now</button>
+        </div>
+
+        <!-- Product Card: Mezuzah -->
+        <div class="product-card">
+          <img src="/images/mezuzah.jpg" alt="Mezuzah kit" class="product-img" />
+          <h4>Mezuzah Kit</h4>
+          <p class="price">$59.00</p>
+          <p class="desc">A decorative mezuzah case build to display or gift — perfect for sukkot and house blessings. ~60 pieces.</p>
+          <button class="buy-btn" data-product-id="mezuzah" data-price="5900">Buy Now</button>
+        </div>
+
+        <!-- Product Card: Etrog Holder -->
+        <div class="product-card">
+          <img src="/images/etrog.jpg" alt="Etrog holder kit" class="product-img" />
+          <h4>Etrog Holder Kit</h4>
+          <p class="price">$39.00</p>
+          <p class="desc">Compact etrog holder, ideal as a holiday keepsake or educational prop. ~40 pieces.</p>
+          <button class="buy-btn" data-product-id="etrog" data-price="3900">Buy Now</button>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <h3>About HolyBricks</h3>
+      <p>HolyBricks creates Jewish-themed LEGO kits that are educational and collectible. Each design comes with printed instructions and an info card explaining the cultural or historical context.</p>
+    </section>
+
+    <section id="contact" class="contact">
+      <h3>Contact</h3>
+      <p>Questions? Custom orders? Use the form below.</p>
+
+      <!-- CONTACT FORM via Formspree (easy no-server solution) -->
+      <!-- Replace FORMSPREE_ENDPOINT with the endpoint they give you when you sign up -->
+      <form id="contact-form" action="https://formspree.io/f/YOUR_FORMSPREE_ENDPOINT" method="POST">
+        <label>
+          Name
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required />
+        </label>
+        <label>
+          Message
+          <textarea name="message" rows="4" required></textarea>
+        </label>
+        <button type="submit" class="primary">Send Message</button>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> HolyBricks. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Simple year fill
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Checkout flow: calls serverless endpoint to create Stripe Checkout session
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const productId = btn.dataset.productId;
+        const price = parseInt(btn.dataset.price, 10); // cents
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          const res = await fetch('/api/create-checkout-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId, price })
+          });
+          const data = await res.json();
+          if (data.sessionUrl) {
+            // Redirect to Stripe Checkout
+            window.location = data.sessionUrl;
+          } else {
+            alert('Error creating checkout session');
+            btn.disabled = false;
+            btn.textContent = 'Buy Now';
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Network error');
+          btn.disabled = false;
+          btn.textContent = 'Buy Now';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
